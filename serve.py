@@ -22,11 +22,13 @@ import re
 import shutil
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import urllib.error
 import urllib.request
 import uuid
+import zlib
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8420
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -101,41 +103,86 @@ def strip_data_url(data_url):
     return "image/png", data_url
 
 
-def build_color_grade_prompt(palette, look_name, user_prompt, has_reference, intensity=0.85):
+def hex_to_rgb(hex_str):
+    h = (hex_str or "").strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if len(h) != 6:
+        return (128, 128, 128)
+    try:
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+    except ValueError:
+        return (128, 128, 128)
+
+
+def render_palette_swatch_png(palette, width=512, height=128):
+    """Pure-stdlib PNG generator for a visual color-swatch reference card."""
+    colors = [hex_to_rgb(c) for c in (palette or []) if c]
+    if not colors:
+        colors = [(20, 20, 22), (107, 102, 94), (244, 241, 234)]
+    # Sort dark -> light by perceptual luminance so Nano Banana sees shadows -> highlights cleanly
+    colors.sort(key=lambda rgb: 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2])
+    n = len(colors)
+
+    row_bytes = bytearray([0])  # PNG filter type 0 (None)
+    for x in range(width):
+        idx = min(n - 1, (x * n) // width)
+        r, g, b = colors[idx]
+        row_bytes.extend((r, g, b))
+    raw = bytes(row_bytes) * height
+
+    def png_chunk(tag, data):
+        crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", crc)
+
+    ihdr = struct.pack("!IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", ihdr)
+        + png_chunk(b"IDAT", zlib.compress(raw, level=6))
+        + png_chunk(b"IEND", b"")
+    )
+
+
+def build_color_grade_prompt(palette, look_name, user_prompt, has_reference, has_swatch_card=False, intensity=0.85):
     palette_str = ", ".join(palette) if palette else "cinematic film tones"
     strength_desc = (
-        "strong, bold stylized"
-        if intensity >= 0.8
-        else "balanced, theatrical"
-        if intensity >= 0.5
-        else "subtle, restrained"
+        "bold, full semantic palette transfer (commit decisively to the target palette across objects, surfaces, and lighting)"
+        if intensity >= 0.75
+        else "balanced semantic palette transfer"
+        if intensity >= 0.45
+        else "subtle, restrained atmospheric palette shift"
     )
     parts = [
-        "Act as a master Hollywood DI colorist and visual recoloring engine.",
-        "Task: Professionally color grade and recolor the target image.",
-        "STRICT PRESERVATION RULES:",
-        "- Keep 100% of the exact composition, geometry, camera angle, framing, subjects, faces, poses, clothing shapes, text, and fine details identical to the target image.",
-        "- Do NOT add, remove, move, or reshape any objects or people.",
-        "- Only transform the color palette, lighting atmosphere, tonal contrast, shadows, midtones, highlights, and color harmony.",
-        f"TARGET PALETTE ({look_name or 'Custom Palette'}): {palette_str} (ordered roughly from deep shadows to bright highlights).",
-        f"GRADE INTENSITY: Apply a {strength_desc} color transformation.",
+        "Act as a Huedini-grade semantic AI color-palette transfer engine.",
+        "Task: Semantically recolor and relight the target image so it belongs 100% to the target color palette, while keeping the underlying photograph completely pixel-aligned.",
+        "STRICT STRUCTURE & ALIGNMENT LOCK (NON-NEGOTIABLE):",
+        "- Preserve the EXACT same aspect ratio, framing, camera angle, crop, object boundaries, faces, expressions, poses, hair, clothing shapes, and text as the target image.",
+        "- Do NOT add, remove, move, resize, or reshape ANY object, person, or background element.",
+        "- Every edge and silhouette must align 1-to-1 with the target image so a before/after wipe aligns cleanly.",
+        "SEMANTIC PALETTE TRANSFER RULES:",
+        "- Do NOT merely slap a flat monochrome tint or uniform wash over the whole photo.",
+        "- Intelligently map distinct semantic regions (deep shadows, backgrounds, skies, walls, architecture, garments, foliage, props, light sources, specular highlights) onto distinct colors from the target palette so the scene has rich multi-tone color separation and believable bounce light.",
+        f"- TARGET PALETTE ({look_name or 'Custom Palette'}): {palette_str} (ordered from deepest shadows to brightest highlights).",
+        f"- TRANSFER STRENGTH: Apply a {strength_desc}.",
     ]
     if has_reference:
         parts.append(
-            "COLOR REFERENCE: Use the reference image strictly as a color grading and mood reference — "
-            "steal its exact shadow tints, highlight warmth, contrast curve, and color harmony, "
-            "without copying any objects or layout from it."
+            "- COLOR REFERENCE IMAGE: Study the reference image strictly for its exact color palette, tonal curve, shadow/midtone/highlight hues, contrast, and lighting atmosphere. Transfer that complete color world onto the target image without copying any objects or layout from the reference."
+        )
+    if has_swatch_card:
+        parts.append(
+            "- PALETTE SWATCH CARD: A visual swatch strip image of the exact target palette (ordered dark shadow -> midtone -> accent -> highlight) is attached. Match these exact observed colors faithfully across the recolored scene."
         )
     parts.append(
-        "Preserve natural tonal depth, rich clean blacks, specular highlight roll-off, and believable material reflections. "
-        "Keep human skin tones flattering and believable unless the palette or user instruction explicitly requests stylized neon/monochrome skin."
+        "- MATERIAL & SKIN FIDELITY: Maintain crisp tonal depth, natural specular highlights, clean blacks, and realistic material reflections. Keep human skin tones flattering and believable in the new lighting unless the palette or user prompt explicitly calls for stylized neon/monochrome skin."
     )
     if user_prompt and user_prompt.strip():
-        parts.append(f"ADDITIONAL DIRECTOR NOTE: {user_prompt.strip()}")
+        parts.append(f"- USER CREATIVE DIRECTION (HIGHEST PRIORITY): {user_prompt.strip()}")
     return "\n".join(parts)
 
 
-def call_agy_nano_banana(source_data_url, ref_data_url, prompt):
+def call_agy_nano_banana(source_data_url, ref_data_url, prompt, palette=None):
     agy_bin = find_agy_binary()
     if not agy_bin:
         raise RuntimeError("`agy` CLI was not found on PATH (~/.local/bin/agy).")
@@ -146,6 +193,7 @@ def call_agy_nano_banana(source_data_url, ref_data_url, prompt):
     src_path = os.path.join(CACHE_DIR, f"{job_id}_src.{src_ext}")
 
     ref_path = None
+    swatch_path = None
     with open(src_path, "wb") as f:
         f.write(base64.b64decode(src_b64))
 
@@ -156,14 +204,26 @@ def call_agy_nano_banana(source_data_url, ref_data_url, prompt):
         with open(ref_path, "wb") as f:
             f.write(base64.b64decode(ref_b64))
 
+    # Always synthesize a visual palette swatch card when no photo reference is provided
+    # so Nano Banana visually sees the exact palette colors rather than guessing hex codes.
+    if not ref_path and palette:
+        swatch_path = os.path.join(CACHE_DIR, f"{job_id}_swatch.png")
+        with open(swatch_path, "wb") as f:
+            f.write(render_palette_swatch_png(palette))
+
     try:
-        ref_clause = (
-            f" Use the reference image at {ref_path} strictly for its color palette, shadow/highlight tints, and lighting mood."
-            if ref_path
-            else ""
-        )
+        ref_clauses = []
+        if ref_path:
+            ref_clauses.append(
+                f"Pass the reference photo at {ref_path} strictly as the color-palette and lighting mood reference."
+            )
+        if swatch_path:
+            ref_clauses.append(
+                f"Pass the visual palette swatch strip at {swatch_path} as the exact target color palette reference (do NOT draw the swatch strip into the output image; only use its colors to recolor the target image)."
+            )
+        ref_clause = (" " + " ".join(ref_clauses)) if ref_clauses else ""
         agy_instruction = (
-            f"Invoke the image-generator subagent (Nano Banana) to edit the target image at {src_path}.{ref_clause}\n\n"
+            f"Invoke the image-generator subagent (Nano Banana) to edit the target image at {src_path}, preserving its exact aspect ratio and pixel-aligned composition.{ref_clause}\n\n"
             f"Pass these exact editing instructions to image-generator:\n{prompt}\n\n"
             f"Once image-generator returns the saved output image path, reply ONLY with that single absolute file path and nothing else."
         )
@@ -195,6 +255,8 @@ def call_agy_nano_banana(source_data_url, ref_data_url, prompt):
         excluded = {os.path.abspath(src_path)}
         if ref_path:
             excluded.add(os.path.abspath(ref_path))
+        if swatch_path:
+            excluded.add(os.path.abspath(swatch_path))
 
         out_path = None
         for cand in reversed(candidates):
@@ -212,7 +274,7 @@ def call_agy_nano_banana(source_data_url, ref_data_url, prompt):
             raw = f.read()
         return f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
     finally:
-        for p in (src_path, ref_path):
+        for p in (src_path, ref_path, swatch_path):
             if p and os.path.exists(p):
                 try:
                     os.remove(p)
@@ -428,16 +490,19 @@ class SomeHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(400, {"error": "Missing sourceImage"})
                 return
 
+            has_ref = bool(ref_image and spec["supports_reference_image"])
+            has_swatch = bool(provider == "agy" and not has_ref and palette)
             prompt = build_color_grade_prompt(
                 palette=palette,
                 look_name=look_name,
                 user_prompt=user_prompt,
-                has_reference=bool(ref_image and spec["supports_reference_image"]),
+                has_reference=has_ref,
+                has_swatch_card=has_swatch,
                 intensity=intensity,
             )
 
             if provider == "agy":
-                result_url = call_agy_nano_banana(source_image, ref_image, prompt)
+                result_url = call_agy_nano_banana(source_image, ref_image, prompt, palette=palette)
             else:
                 api_key = (body.get("apiKey") or "").strip() or (
                     os.environ.get(spec["env_var"], "").strip() if spec["env_var"] else ""

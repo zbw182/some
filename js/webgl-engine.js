@@ -164,10 +164,29 @@ void main() {
   vec3 outLab = origLab;
 
   if (uUseAiTex == 1) {
-    // AI Neural Recolor result texture, live-blended with original in OKLAB!
+    // Huedini-style Detail-Locked AI Neural Recolor in OKLAB:
+    // Keep 100% of Nano Banana's semantic chroma + tonal lighting mood, while injecting
+    // the original full-res photo's crisp high-frequency luminance micro-detail (zero AI blur/drift!)
     vec3 aiSrgb = texture(uAiTexture, vUv).rgb;
     vec3 aiLab = linearRgbToOklab(srgbToLinear3(aiSrgb));
-    outLab.x = mix(aiLab.x, origLab.x, uPreserveLum * 0.35);
+
+    vec2 px = 1.5 / max(uResolution, vec2(1.0));
+    float oL1 = linearRgbToOklab(srgbToLinear3(texture(uTexture, vUv + vec2(px.x, 0.0)).rgb)).x;
+    float oL2 = linearRgbToOklab(srgbToLinear3(texture(uTexture, vUv - vec2(px.x, 0.0)).rgb)).x;
+    float oL3 = linearRgbToOklab(srgbToLinear3(texture(uTexture, vUv + vec2(0.0, px.y)).rgb)).x;
+    float oL4 = linearRgbToOklab(srgbToLinear3(texture(uTexture, vUv - vec2(0.0, px.y)).rgb)).x;
+    float origLowL = (origLab.x * 2.0 + oL1 + oL2 + oL3 + oL4) / 6.0;
+    float origHighFreq = origLab.x - origLowL;
+
+    float aL1 = linearRgbToOklab(srgbToLinear3(texture(uAiTexture, vUv + vec2(px.x, 0.0)).rgb)).x;
+    float aL2 = linearRgbToOklab(srgbToLinear3(texture(uAiTexture, vUv - vec2(px.x, 0.0)).rgb)).x;
+    float aL3 = linearRgbToOklab(srgbToLinear3(texture(uAiTexture, vUv + vec2(0.0, px.y)).rgb)).x;
+    float aL4 = linearRgbToOklab(srgbToLinear3(texture(uAiTexture, vUv - vec2(0.0, px.y)).rgb)).x;
+    float aiLowL = (aiLab.x * 2.0 + aL1 + aL2 + aL3 + aL4) / 6.0;
+
+    // Preserve AI's broad lighting/contrast + lock original micro-detail; uPreserveLum blends tonal curve
+    float detailLockedL = clamp(aiLowL + origHighFreq * 1.05, 0.0, 1.0);
+    outLab.x = mix(detailLockedL, origLab.x, uPreserveLum * 0.45);
     outLab.yz = aiLab.yz;
   } else if (uMode == 1 && uHasTransport == 1) {
     // 3D OKLAB Monge-Kantorovich Covariance Reference Match with clean shadow/highlight anchor
