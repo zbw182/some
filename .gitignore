@@ -1,0 +1,5 @@
+.cache_ai/
+__pycache__/
+*.pyc
+.DS_Store
+*.log

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Somé (染め) — AI Color Grading &amp; Palette Transfer Studio</title>
+  <link rel="stylesheet" href="./styles.css?v=4" />
+</head>
+<body>
+  <div class="ambient-aura" id="ambientAura"></div>
+
+  <div class="studio-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="kanji-seal">染</span>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Somé</span>
+            <span class="brand-badge">染め</span>
+          </div>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <button type="button" class="btn btn-ghost btn-sm upload-trigger" id="uploadMediaBtn" title="Upload photo or video">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Upload Media</span>
+        </button>
+        <input type="file" id="mediaFileInput" class="sr-file-input" accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.heic,.mp4,.mov,.webm" multiple />
+
+        <div class="sample-picker">
+          <select id="sampleSelect" class="select-compact" aria-label="Choose sample media">
+            <option value="neon-street">Sample: Cyber Alley (Photo)</option>
+            <option value="golden-coast">Sample: Coastal Cliffs (Photo)</option>
+            <option value="studio-portrait">Sample: Studio Portrait (Photo)</option>
+            <option value="motion-reel">Sample: Motion Reel (Live Video)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="segmented" role="group" aria-label="View comparison">
+          <button class="seg-btn active" id="viewGradedBtn" data-view="graded">Graded</button>
+          <button class="seg-btn" id="viewCompareBtn" data-view="compare">Split Compare</button>
+          <button class="seg-btn" id="peekOriginalBtn" title="Hold to view original (Spacebar)">Hold Original</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm" id="aiSettingsBtn" title="Configure AI Neural Provider & API Key">
+          <span class="status-dot" id="aiStatusDot"></span>
+          <span>AI Settings</span>
+        </button>
+
+        <button class="btn btn-ghost btn-sm" id="randomizeBtn" title="Try a random preset">
+          <span>Surprise</span>
+        </button>
+
+        <button class="btn btn-ghost btn-sm" id="exportLutBtn" title="Export 33³ Adobe .cube 3D LUT">
+          <span>.CUBE LUT</span>
+        </button>
+
+        <button class="btn btn-primary btn-sm" id="exportMediaBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="exportMediaLabel">Export Image</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT/CENTER STAGE -->
+      <section class="stage-column">
+        <div class="viewport-wrapper" id="dropZone">
+          <div class="viewport-meta">
+            <span class="meta-pill" id="mediaInfoPill">1280 × 800 · PHOTO</span>
+            <div class="meta-right">
+              <span class="meta-pill meta-engine" id="engineBadgePill">WebGL2 · Film Grade</span>
+              <span class="meta-pill meta-look" id="activeLookPill">Teal &amp; Amber</span>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="glCanvas"></canvas>
+
+            <!-- Interactive Before/After Split Overlay -->
+            <div class="compare-overlay hidden" id="compareOverlay">
+              <div class="compare-label compare-before">Original</div>
+              <div class="compare-label compare-after" id="compareAfterLabel">Graded</div>
+              <div class="compare-line" id="compareLine" style="left: 50%">
+                <div class="compare-handle" id="compareHandle" aria-label="Drag to compare original and graded">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="9 18 3 12 9 6"/>
+                    <polyline points="15 6 21 12 15 18"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Drag & Drop Overlay -->
+            <div class="drop-overlay hidden" id="dropOverlay">
+              <div class="drop-card">
+                <div class="drop-icon">✦</div>
+                <h3>Drop Image or Video to Recolor</h3>
+                <p>Supports PNG, JPG, WebP, MP4, WebM · Drop multiple files for batch campaign grading</p>
+              </div>
+            </div>
+
+            <!-- Progress / Neural Generation Overlay -->
+            <div class="progress-overlay hidden" id="progressOverlay">
+              <div class="progress-card">
+                <div class="spinner"></div>
+                <h4 id="progressTitle">Generating Neural Color Grade…</h4>
+                <p id="progressSubtitle">Applying semantic AI color &amp; lighting transfer</p>
+                <div class="progress-bar-track" id="progressBarTrack">
+                  <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="cancelExportBtn">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Playback Bar -->
+          <div class="video-bar hidden" id="videoBar">
+            <button class="icon-btn" id="playPauseBtn" title="Play / Pause">
+              <svg id="playIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+              <svg id="pauseIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+            <span class="timecode" id="videoTimecode">00:00 / 00:12</span>
+            <input type="range" id="videoScrub" class="video-scrub" min="0" max="1000" value="0" />
+            <button class="icon-btn" id="muteBtn" title="Mute / Unmute">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+            <span class="fps-badge" id="fpsBadge">60 FPS</span>
+          </div>
+        </div>
+
+        <!-- AI NEURAL RECOLOR BAR -->
+        <div class="neural-bar">
+          <div class="neural-bar-top">
+            <div class="neural-input-wrap">
+              <span class="neural-spark">✦</span>
+              <input
+                type="text"
+                id="neuralPromptInput"
+                class="neural-prompt-input"
+                placeholder="Optional AI direction (e.g. 'Keep skin natural, deep teal shadows, cinematic warm highlights')…"
+              />
+            </div>
+            <button class="btn btn-neural btn-sm" id="neuralGenerateBtn">
+              <span>✦ Neural Generate</span>
+            </button>
+          </div>
+
+          <div class="neural-history-row hidden" id="neuralHistoryRow">
+            <span class="history-label">Output:</span>
+            <div class="history-pills" id="neuralHistoryPills"></div>
+            <button class="btn btn-xs btn-ghost hidden" id="applyAiToVideoBtn" title="Extract 3D OKLAB color transform from AI keyframe and apply to full 60fps video">
+              Learn 60fps Video LUT
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTIVE PALETTE STRIP -->
+        <div class="palette-dock">
+          <div class="palette-dock-header">
+            <div class="dock-title">
+              <span>Active Palette</span>
+              <span class="dock-subtitle" id="paletteSourceLabel">Preset · OKLAB Shadow → Highlight</span>
+            </div>
+            <div class="dock-actions">
+              <button class="btn btn-xs btn-ghost" id="addSwatchBtn" title="Add swatch">+ Add</button>
+              <button class="btn btn-xs btn-ghost" id="copyHexBtn" title="Copy HEX codes">Copy HEX</button>
+              <button class="btn btn-xs btn-ghost" id="copyCssBtn" title="Copy CSS variables">Copy CSS</button>
+              <button class="btn btn-xs btn-secondary" id="savePaletteQuickBtn" title="Save to reusable palettes">Save Palette</button>
+            </div>
+          </div>
+          <div class="swatch-strip" id="activeSwatchStrip"></div>
+        </div>
+
+        <!-- CAMPAIGN BATCH QUEUE -->
+        <div class="campaign-dock hidden" id="campaignDock">
+          <div class="campaign-header">
+            <div class="dock-title">
+              <span>Campaign Batch</span>
+              <span class="dock-subtitle" id="campaignCountLabel">0 assets</span>
+            </div>
+            <div class="dock-actions">
+              <button class="btn btn-xs btn-primary" id="exportBatchBtn">Export All Graded</button>
+              <button class="btn btn-xs btn-ghost" id="clearBatchBtn">Clear</button>
+            </div>
+          </div>
+          <div class="campaign-strip" id="campaignStrip"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT INSPECTOR PANEL -->
+      <aside class="inspector">
+        <nav class="inspector-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="presets" role="tab" aria-selected="true">
+            Presets <span class="tab-count">36</span>
+          </button>
+          <button class="tab-btn" data-tab="reference" role="tab" aria-selected="false">
+            Reference
+          </button>
+          <button class="tab-btn" data-tab="saved" role="tab" aria-selected="false">
+            Saved <span class="tab-count" id="savedTabCount">0</span>
+          </button>
+        </nav>
+
+        <!-- TAB 1: 36 BUILT-IN PRESETS -->
+        <div class="tab-panel active" id="tab-presets">
+          <div class="search-row">
+            <input type="search" id="presetSearch" class="input-search" placeholder="Search 36 palettes (e.g. Neon, Film, Noir)…" />
+          </div>
+          <div class="category-pills" id="categoryPills"></div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+
+        <!-- TAB 2: COLOR REFERENCE -->
+        <div class="tab-panel" id="tab-reference">
+          <div class="ref-upload-box" id="refDropZone">
+            <input type="file" id="refFileInput" class="sr-file-input" accept="image/*,.jpg,.jpeg,.png,.webp" />
+            <div id="refEmptyState" class="ref-empty">
+              <div class="ref-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+              </div>
+              <p class="ref-title">Upload Color Reference</p>
+              <p class="ref-desc">Drop a movie still, painting, photo, or brand graphic — or paste with Ctrl+V</p>
+              <button class="btn btn-secondary btn-sm" id="browseRefBtn">Choose Reference Image</button>
+            </div>
+
+            <div id="refPreviewState" class="ref-preview hidden">
+              <img id="refThumbImg" alt="Color reference" />
+              <div class="ref-preview-overlay">
+                <button class="btn btn-xs btn-secondary" id="changeRefBtn">Replace</button>
+                <button class="btn btn-xs btn-ghost" id="clearRefBtn">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ref-settings-row">
+            <label for="extractCountRange">Extracted Colors: <strong id="extractCountVal">6</strong></label>
+            <input type="range" id="extractCountRange" min="3" max="8" value="6" />
+          </div>
+
+          <div class="extracted-list hidden" id="extractedList"></div>
+
+          <div class="section-label">Quick Reference Moods</div>
+          <div class="sample-ref-grid" id="sampleRefGrid"></div>
+        </div>
+
+        <!-- TAB 3: SAVED PALETTES & HARMONY LAB -->
+        <div class="tab-panel" id="tab-saved">
+          <div class="harmony-card">
+            <div class="harmony-header">
+              <span>OKLCH Palette Generator</span>
+            </div>
+            <div class="harmony-controls">
+              <input type="color" id="harmonySeedColor" value="#D18243" class="color-dot-input" title="Seed color" />
+              <select id="harmonyModeSelect" class="select-compact flex-1">
+                <option value="cinematic">Cinematic Split-Tone</option>
+                <option value="analogous">Analogous Mood</option>
+                <option value="complementary">Complementary</option>
+                <option value="triadic">Triadic Vivid</option>
+                <option value="monochrome">Tonal Monochrome</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="generateHarmonyBtn">Generate</button>
+            </div>
+          </div>
+
+          <div class="saved-header-row">
+            <span class="section-label" style="margin:0">Your Reusable Palettes</span>
+            <div class="saved-io">
+              <button class="btn btn-xs btn-ghost" id="exportSavedJsonBtn" title="Export JSON">Export</button>
+              <label class="btn btn-xs btn-ghost" title="Import JSON">
+                Import
+                <input type="file" id="importSavedJsonInput" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="saved-list" id="savedPaletteList"></div>
+        </div>
+
+        <!-- GRADE ENGINE CONTROLS -->
+        <div class="refine-panel">
+          <div class="refine-header">
+            <span class="refine-title">Local WebGL2 Engine</span>
+            <button class="btn-link" id="resetControlsBtn">Reset</button>
+          </div>
+
+          <div class="mode-selector" role="group" aria-label="Transfer engine mode">
+            <button class="mode-pill active" data-mode="palette" title="DaVinci-style 3-Zone Film Print Lift/Gamma/Gain + Hue Steering + Filmic S-Curve">Film Grade</button>
+            <button class="mode-pill" data-mode="recolor" title="SIGGRAPH Chang et al. 3D OKLAB Source-to-Target Cluster Recoloring">Cluster Recolor</button>
+            <button class="mode-pill" data-mode="reference" id="refModePill" title="3D OKLAB Monge-Kantorovich Covariance Reference Match">3D Ref Match</button>
+          </div>
+
+          <div class="slider-grid">
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Intensity</span>
+                <span class="slider-val" id="val-intensity">85%</span>
+              </div>
+              <input type="range" id="ctrl-intensity" min="0" max="100" value="85" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Preserve Lighting</span>
+                <span class="slider-val" id="val-preserveLum">72%</span>
+              </div>
+              <input type="range" id="ctrl-preserveLum" min="0" max="100" value="72" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Saturation</span>
+                <span class="slider-val" id="val-saturation">0%</span>
+              </div>
+              <input type="range" id="ctrl-saturation" min="-50" max="50" value="0" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Contrast</span>
+                <span class="slider-val" id="val-contrast">8%</span>
+              </div>
+              <input type="range" id="ctrl-contrast" min="-50" max="50" value="8" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Skin Protection</span>
+                <span class="slider-val" id="val-skinProtect">45%</span>
+              </div>
+              <input type="range" id="ctrl-skinProtect" min="0" max="100" value="45" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Film Grain</span>
+                <span class="slider-val" id="val-grain">8%</span>
+              </div>
+              <input type="range" id="ctrl-grain" min="0" max="100" value="8" />
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- AI SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="aiModalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="aiModalTitle">AI Neural Recolor Engine</h3>
+          <p class="modal-sub">Connect an AI image-editing backend for semantic color &amp; lighting transfer.</p>
+        </div>
+        <button class="icon-btn" id="closeAiModalBtn" aria-label="Close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="aiProviderSelect">Provider</label>
+          <select id="aiProviderSelect" class="select-compact full-width"></select>
+        </div>
+
+        <div class="form-field">
+          <label for="aiModelSelect">Model</label>
+          <select id="aiModelSelect" class="select-compact full-width"></select>
+        </div>
+
+        <div class="form-field">
+          <label for="aiApiKeyInput">API Key <span class="key-hint" id="aiKeyHint">(stored locally in your browser)</span></label>
+          <input type="password" id="aiApiKeyInput" class="input-search" placeholder="Paste API key…" autocomplete="off" />
+        </div>
+
+        <div class="provider-note" id="aiProviderNote">
+          Supports sending your target image + reference image + exact HEX palette together.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="clearAiKeyBtn">Clear Key</button>
+        <button class="btn btn-primary btn-sm" id="saveAiSettingsBtn">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Hidden video element -->
+  <video id="hiddenVideo" playsinline loop muted crossorigin="anonymous" style="display:none"></video>
+
+  <script type="module" src="./js/app.js?v=4"></script>
+</body>
+</html>
