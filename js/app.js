@@ -50,6 +50,8 @@ const sampleSelect = $('sampleSelect');
 const viewGradedBtn = $('viewGradedBtn');
 const viewCompareBtn = $('viewCompareBtn');
 const peekOriginalBtn = $('peekOriginalBtn');
+const loupeMatBtn = $('loupeMatBtn');
+const loupeMatLabel = $('loupeMatLabel');
 const aiSettingsBtn = $('aiSettingsBtn');
 const aiStatusDot = $('aiStatusDot');
 const randomizeBtn = $('randomizeBtn');
@@ -1676,10 +1678,45 @@ function setupEvents() {
   };
   peekOriginalBtn.addEventListener('pointerdown', () => setPeek(true));
   window.addEventListener('pointerup', () => setPeek(false));
+  // Koma Loupe Mat toggle (Washi Paper vs Dark Ink mat, shortcut: B)
+  const applyLoupeMat = (dark) => {
+    dropZone.classList.toggle('dark-loupe', dark);
+    if (loupeMatBtn) {
+      loupeMatBtn.classList.toggle('active', dark);
+      loupeMatBtn.setAttribute('aria-pressed', String(dark));
+    }
+    if (loupeMatLabel) {
+      loupeMatLabel.textContent = dark ? 'Ink Loupe' : 'Paper';
+    }
+    try {
+      localStorage.setItem('some_dark_loupe', dark ? '1' : '0');
+    } catch { /* ignore */ }
+  };
+
+  let darkLoupe = false;
+  try {
+    darkLoupe = localStorage.getItem('some_dark_loupe') === '1';
+  } catch { /* ignore */ }
+  applyLoupeMat(darkLoupe);
+
+  if (loupeMatBtn) {
+    loupeMatBtn.addEventListener('click', () => {
+      darkLoupe = !darkLoupe;
+      applyLoupeMat(darkLoupe);
+    });
+  }
+
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (e.code === 'Space') {
       e.preventDefault();
       setPeek(true);
+    } else if (e.key === 'b' || e.key === 'B') {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault();
+      darkLoupe = !darkLoupe;
+      applyLoupeMat(darkLoupe);
+      showToast(darkLoupe ? 'Dark Ink Loupe (B)' : 'Washi Paper Loupe (B)');
     }
   });
   window.addEventListener('keyup', (e) => {

@@ -1,20 +1,45 @@
+/* ==========================================================================
+   Somé (染め) — Koma Design Language
+   Washi paper, sumi ink, and the 「 」 corner brackets of a viewfinder.
+   Paper for the grid and the panel, ink for type and marks.
+   ========================================================================== */
+
 :root {
-  --bg-0: #09090b;
-  --bg-1: #111115;
-  --bg-2: #18181e;
-  --bg-3: #22222b;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-0: #f5f5f7;
-  --text-1: #a1a1aa;
-  --text-2: #71717a;
-  --accent: #ffffff;
-  --accent-inv: #09090b;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --aura-1: rgba(23, 73, 87, 0.25);
-  --aura-2: rgba(209, 130, 67, 0.18);
+  /* Koma palette (from Koma Theme.swift) */
+  --washi: #F4F1EA;
+  --washi-deep: #ECE8E0;
+  --card: #FBFAF5;
+  --selected-card: #E4E0D7;
+  --hairline: #D5D0C6;
+  --hairline-strong: rgba(20, 20, 22, 0.34);
+  --sumi: #141416;
+  --sumi-soft: #6B665E;
+  --sumi-faint: #8C867C;
+  --ink-mat: #131212;
+  --vermilion: #B83A2D;
+  --jade: #2F7D4C;
+
+  /* Semantic aliases */
+  --bg-0: var(--washi);
+  --bg-1: var(--washi-deep);
+  --bg-2: var(--card);
+  --bg-3: var(--selected-card);
+  --border: var(--hairline);
+  --border-strong: var(--hairline-strong);
+  --text-0: var(--sumi);
+  --text-1: var(--sumi-soft);
+  --text-2: var(--sumi-faint);
+  --accent: var(--sumi);
+  --accent-inv: var(--washi);
+
+  /* Crisp Koma geometry */
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Kept for JS compatibility (ambient aura is disabled in Koma) */
+  --aura-1: transparent;
+  --aura-2: transparent;
 }
 
 *, *::before, *::after {
@@ -25,9 +50,9 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bg-0);
-  color: var(--text-0);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  background: var(--washi);
+  color: var(--sumi);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -46,16 +71,9 @@ html, body {
   pointer-events: none;
 }
 
-/* Subtle reactive ambient aura matching active palette */
+/* No neon ambient glow on Washi paper */
 .ambient-aura {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 22% 18%, var(--aura-1), transparent 48%),
-    radial-gradient(circle at 76% 82%, var(--aura-2), transparent 52%);
-  transition: background 0.6s ease;
+  display: none;
 }
 
 .studio-shell {
@@ -65,49 +83,53 @@ html, body {
   flex-direction: column;
   height: 100vh;
   min-height: 100dvh;
+  background: var(--washi);
 }
 
-/* TOP BAR */
+/* ==========================================================================
+   TOP BAR — Washi Deep surface + 1px hairline
+   ========================================================================== */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 58px;
+  height: 56px;
   padding: 0 18px;
-  background: rgba(12, 12, 16, 0.85);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--border);
+  background: var(--washi-deep);
+  border-bottom: 1px solid var(--hairline);
   flex-shrink: 0;
 }
 
 .topbar-left, .topbar-center, .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
+/* Brand Hanko Seal */
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .brand-mark {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #dcd4ff 100%);
-  box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--sumi);
+  border: 1px solid var(--sumi);
+  flex-shrink: 0;
 }
 
 .brand-mark .kanji-seal {
   font-size: 14px;
   font-weight: 700;
-  color: var(--bg-0);
+  color: var(--washi);
   line-height: 1;
 }
 
@@ -118,30 +140,30 @@ html, body {
 }
 
 .brand-name {
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sumi);
 }
 
 .brand-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 2px 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.09);
-  color: var(--text-1);
+  letter-spacing: 0.06em;
+  color: var(--sumi-soft);
 }
 
 .divider-v {
   width: 1px;
-  height: 22px;
-  background: var(--border);
-  margin: 0 2px;
+  height: 20px;
+  background: var(--hairline);
+  margin: 0 4px;
 }
 
-/* BUTTONS & INPUTS */
+/* ==========================================================================
+   HANKO-STAMP BUTTONS & INPUTS (Koma InkButtonStyle)
+   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -150,66 +172,96 @@ html, body {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-family: inherit;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, color 0.14s ease;
   white-space: nowrap;
   user-select: none;
 }
 
+.btn:active {
+  opacity: 0.78;
+}
+
 .btn-sm {
-  height: 32px;
+  height: 31px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
 }
 
 .btn-xs {
-  height: 26px;
+  height: 25px;
   padding: 0 9px;
-  font-size: 11.5px;
-  border-radius: 6px;
+  font-size: 11px;
+  border-radius: var(--radius-sm);
 }
 
+/* Primary Hanko Stamp: solid sumi ink, washi text */
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-inv);
-  font-weight: 600;
+  background: var(--sumi);
+  color: var(--washi);
+  border-color: var(--sumi);
 }
 .btn-primary:hover {
-  background: #e4e4e7;
+  opacity: 0.86;
 }
 
+/* Secondary: crisp paper card with hairline outline */
 .btn-secondary {
-  background: var(--bg-3);
-  color: var(--text-0);
-  border-color: var(--border-strong);
+  background: var(--card);
+  color: var(--sumi);
+  border-color: var(--hairline-strong);
 }
 .btn-secondary:hover {
-  background: #2b2b36;
+  background: var(--selected-card);
 }
 
+/* Ghost: subtle outline button matching Koma InkButtonStyle(prominent: false) */
 .btn-ghost {
-  background: transparent;
-  color: var(--text-1);
-  border-color: var(--border);
+  background: var(--card);
+  color: var(--sumi);
+  border-color: var(--hairline);
 }
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-0);
+  background: var(--selected-card);
+  border-color: var(--hairline-strong);
 }
 
-.btn-neural {
-  background: linear-gradient(135deg, #ffffff 0%, #dcd4ff 100%);
-  color: #09090b;
+/* Loupe Mat active state */
+.btn-loupe.active {
+  background: var(--sumi);
+  color: var(--washi);
+  border-color: var(--sumi);
+}
+
+.kbd-hint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
   font-weight: 700;
-  box-shadow: 0 0 22px rgba(167, 139, 250, 0.28);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(20, 20, 22, 0.08);
+  color: var(--sumi-soft);
+}
+.btn-loupe.active .kbd-hint {
+  background: rgba(244, 241, 234, 0.16);
+  color: var(--washi);
+}
+
+/* AI Neural button: Sumi hanko stamp with restrained vermilion accent */
+.btn-neural {
+  background: var(--sumi);
+  color: var(--washi);
+  border-color: var(--sumi);
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .btn-neural:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 0 28px rgba(167, 139, 250, 0.42);
+  background: #242428;
 }
 .btn-neural:disabled {
-  opacity: 0.5;
+  opacity: 0.48;
   cursor: wait;
 }
 
@@ -217,21 +269,109 @@ html, body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #71717a;
+  background: var(--sumi-faint);
   display: inline-block;
 }
 .status-dot.ready {
-  background: #4ade80;
-  box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+  background: var(--jade);
 }
 
-/* AI NEURAL BAR */
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--sumi-soft);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.btn-link:hover {
+  color: var(--sumi);
+  text-decoration: underline;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--sumi);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--selected-card);
+  border-color: var(--hairline-strong);
+}
+
+.select-compact {
+  height: 31px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--sumi);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+}
+.select-compact:focus {
+  border-color: var(--sumi);
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* Segmented Control */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  gap: 2px;
+}
+
+.seg-btn {
+  height: 25px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sumi-soft);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.seg-btn.active {
+  background: var(--sumi);
+  color: var(--washi);
+}
+
+.seg-btn:not(.active):hover {
+  color: var(--sumi);
+  background: var(--washi);
+}
+
+/* ==========================================================================
+   AI NEURAL BAR
+   ========================================================================== */
 .neural-bar {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: rgba(17, 17, 23, 0.92);
-  border: 1px solid rgba(196, 181, 253, 0.2);
+  background: var(--washi-deep);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
   padding: 10px 12px;
   flex-shrink: 0;
@@ -252,26 +392,29 @@ html, body {
 
 .neural-spark {
   position: absolute;
-  left: 11px;
-  color: #c4b5fd;
+  left: 10px;
+  color: var(--vermilion);
   font-size: 13px;
   pointer-events: none;
 }
 
 .neural-prompt-input {
   width: 100%;
-  height: 34px;
-  padding: 0 12px 0 30px;
+  height: 32px;
+  padding: 0 12px 0 28px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  color: var(--text-0);
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--sumi);
   font-family: inherit;
   font-size: 12.5px;
   outline: none;
 }
+.neural-prompt-input::placeholder {
+  color: var(--sumi-faint);
+}
 .neural-prompt-input:focus {
-  border-color: rgba(196, 181, 253, 0.45);
+  border-color: var(--sumi);
 }
 
 .neural-history-row {
@@ -282,11 +425,11 @@ html, body {
 }
 
 .history-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sumi-soft);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.1em;
 }
 
 .history-pills {
@@ -298,28 +441,35 @@ html, body {
 
 .history-pill {
   height: 24px;
-  padding: 0 10px;
-  border-radius: 99px;
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  color: var(--text-1);
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--sumi-soft);
+  font-family: inherit;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
 }
+.history-pill:hover {
+  border-color: var(--hairline-strong);
+  color: var(--sumi);
+}
 .history-pill.active {
-  background: #ede9fe;
-  color: #1e1b4b;
-  border-color: #c4b5fd;
+  background: var(--sumi);
+  color: var(--washi);
+  border-color: var(--sumi);
 }
 
-/* AI SETTINGS MODAL */
+/* ==========================================================================
+   AI SETTINGS MODAL
+   ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(8px);
+  background: rgba(20, 20, 22, 0.56);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -329,11 +479,11 @@ html, body {
 .modal-card {
   width: 100%;
   max-width: 440px;
-  background: var(--bg-1);
-  border: 1px solid var(--border-strong);
+  background: var(--card);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 20px 50px rgba(20, 20, 22, 0.24);
 }
 
 .modal-header {
@@ -341,17 +491,21 @@ html, body {
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--border);
+  padding: 15px 18px;
+  background: var(--washi-deep);
+  border-bottom: 1px solid var(--hairline);
 }
 .modal-header h3 {
   margin: 0 0 4px;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--sumi);
 }
 .modal-sub {
   margin: 0;
   font-size: 12px;
-  color: var(--text-1);
+  color: var(--sumi-soft);
   line-height: 1.4;
 }
 
@@ -368,13 +522,17 @@ html, body {
   gap: 5px;
 }
 .form-field label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-0);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sumi);
 }
 .key-hint {
-  font-weight: 400;
-  color: var(--text-2);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--sumi-soft);
   font-size: 11px;
 }
 .full-width {
@@ -383,11 +541,11 @@ html, body {
 
 .provider-note {
   padding: 10px 12px;
-  border-radius: 9px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--washi);
+  border: 1px solid var(--hairline);
   font-size: 11.5px;
-  color: var(--text-1);
+  color: var(--sumi-soft);
   line-height: 1.45;
 }
 
@@ -396,99 +554,25 @@ html, body {
   justify-content: space-between;
   align-items: center;
   padding: 12px 18px;
-  border-top: 1px solid var(--border);
-  background: rgba(9, 9, 12, 0.5);
+  border-top: 1px solid var(--hairline);
+  background: var(--washi-deep);
 }
 
-.btn-link {
-  background: none;
-  border: none;
-  color: var(--text-1);
-  font-size: 12px;
-  cursor: pointer;
-  padding: 2px 4px;
-}
-.btn-link:hover {
-  color: var(--text-0);
-}
-
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  color: var(--text-0);
-  cursor: pointer;
-}
-.icon-btn:hover {
-  background: var(--bg-3);
-}
-
-.select-compact {
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  color: var(--text-0);
-  font-family: inherit;
-  font-size: 12.5px;
-  outline: none;
-  cursor: pointer;
-}
-.select-compact:focus {
-  border-color: var(--border-strong);
-}
-
-.flex-1 {
-  flex: 1;
-}
-
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-}
-
-.seg-btn {
-  height: 26px;
-  padding: 0 11px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-1);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.seg-btn.active {
-  background: var(--text-0);
-  color: var(--bg-0);
-  font-weight: 600;
-}
-
-.seg-btn:not(.active):hover {
-  color: var(--text-0);
-}
-
-/* MAIN WORKSPACE */
+/* ==========================================================================
+   MAIN WORKSPACE
+   ========================================================================== */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 370px;
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  background: var(--washi);
 }
 
-/* STAGE COLUMN */
+/* ==========================================================================
+   STAGE COLUMN & VIEWFINDER LOUPE
+   ========================================================================== */
 .stage-column {
   display: flex;
   flex-direction: column;
@@ -496,6 +580,7 @@ html, body {
   padding: 16px 18px;
   min-height: 0;
   overflow-y: auto;
+  background: var(--washi);
 }
 
 .viewport-wrapper {
@@ -504,17 +589,24 @@ html, body {
   flex-direction: column;
   flex: 1;
   min-height: 340px;
-  background: rgba(15, 15, 20, 0.78);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  background: var(--washi);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
   overflow: hidden;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Koma Dark Loupe (`B` key): Sumi ink mat for judging exposure */
+.viewport-wrapper.dark-loupe {
+  background: var(--ink-mat);
+  border-color: var(--ink-mat);
 }
 
 .viewport-meta {
   position: absolute;
   top: 12px;
-  left: 12px;
-  right: 12px;
+  left: 16px;
+  right: 16px;
   z-index: 5;
   display: flex;
   justify-content: space-between;
@@ -529,27 +621,43 @@ html, body {
   align-items: center;
 }
 
-.meta-engine {
-  color: #c4b5fd;
-  border-color: rgba(196, 181, 253, 0.25);
+.meta-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: rgba(251, 250, 245, 0.92);
+  border: 1px solid var(--hairline);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--sumi-soft);
 }
 
-.meta-pill {
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(9, 9, 12, 0.72);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--text-1);
+.meta-engine {
+  color: var(--vermilion);
+  border-color: rgba(184, 58, 45, 0.28);
 }
 
 .meta-look {
-  color: var(--text-0);
+  color: var(--sumi);
 }
 
+.viewport-wrapper.dark-loupe .meta-pill {
+  background: rgba(19, 18, 18, 0.86);
+  border-color: rgba(244, 241, 234, 0.22);
+  color: rgba(244, 241, 234, 0.72);
+}
+
+.viewport-wrapper.dark-loupe .meta-engine {
+  color: #E88B7F;
+  border-color: rgba(232, 139, 127, 0.35);
+}
+
+.viewport-wrapper.dark-loupe .meta-look {
+  color: var(--washi);
+}
+
+/* Canvas Stage with Koma 「 」 Viewfinder Corner Brackets */
 .canvas-stage {
   position: relative;
   flex: 1;
@@ -557,9 +665,39 @@ html, body {
   align-items: center;
   justify-content: center;
   min-height: 0;
-  padding: 12px;
-  background:
-    radial-gradient(circle at center, rgba(255,255,255,0.03) 0%, transparent 70%);
+  padding: 40px 22px 22px;
+  background: transparent;
+}
+
+.canvas-stage::before,
+.canvas-stage::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--sumi);
+  border-style: solid;
+  opacity: 0.72;
+  transition: border-color 0.2s ease;
+}
+
+.canvas-stage::before {
+  top: 42px;
+  left: 16px;
+  border-width: 2px 0 0 2px;
+}
+
+.canvas-stage::after {
+  bottom: 14px;
+  right: 16px;
+  border-width: 0 2px 2px 0;
+}
+
+.viewport-wrapper.dark-loupe .canvas-stage::before,
+.viewport-wrapper.dark-loupe .canvas-stage::after {
+  border-color: var(--washi);
+  opacity: 0.65;
 }
 
 #glCanvas {
@@ -568,12 +706,18 @@ html, body {
   width: auto;
   height: auto;
   object-fit: contain;
-  border-radius: 10px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  border-radius: 2px;
+  box-shadow: 0 12px 34px rgba(20, 20, 22, 0.16);
   display: block;
 }
 
-/* BEFORE / AFTER COMPARE */
+.viewport-wrapper.dark-loupe #glCanvas {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   BEFORE / AFTER COMPARE
+   ========================================================================== */
 .compare-overlay {
   position: absolute;
   inset: 0;
@@ -583,27 +727,26 @@ html, body {
 
 .compare-label {
   position: absolute;
-  bottom: 16px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(9, 9, 12, 0.72);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.12);
-  font-size: 11px;
-  font-weight: 600;
+  bottom: 14px;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: rgba(20, 20, 22, 0.84);
+  border: 1px solid rgba(244, 241, 234, 0.2);
+  font-size: 10.5px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
-.compare-before { left: 16px; color: var(--text-1); }
-.compare-after { right: 16px; color: var(--text-0); }
+.compare-before { left: 14px; color: rgba(244, 241, 234, 0.78); }
+.compare-after { right: 14px; color: var(--washi); }
 
 .compare-line {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 2px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
+  background: var(--washi);
+  box-shadow: 0 0 0 1px rgba(20, 20, 22, 0.55);
   pointer-events: auto;
   cursor: ew-resize;
   transform: translateX(-1px);
@@ -614,18 +757,21 @@ html, body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--text-0);
-  color: var(--bg-0);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--sumi);
+  color: var(--washi);
+  border: 1px solid var(--washi);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 14px rgba(20, 20, 22, 0.45);
 }
 
-/* OVERLAYS */
+/* ==========================================================================
+   DROP & PROGRESS OVERLAYS
+   ========================================================================== */
 .drop-overlay, .progress-overlay {
   position: absolute;
   inset: 0;
@@ -633,39 +779,47 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(9, 9, 12, 0.84);
-  backdrop-filter: blur(10px);
+  background: rgba(244, 241, 234, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.viewport-wrapper.dark-loupe .drop-overlay,
+.viewport-wrapper.dark-loupe .progress-overlay {
+  background: rgba(19, 18, 18, 0.86);
 }
 
 .drop-card, .progress-card {
   text-align: center;
-  padding: 28px 34px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-2);
-  border: 1px dashed var(--border-strong);
+  padding: 26px 32px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1.5px dashed var(--hairline-strong);
   max-width: 380px;
+  color: var(--sumi);
 }
 
 .drop-icon {
-  font-size: 28px;
+  font-size: 26px;
   margin-bottom: 8px;
 }
 
 .drop-card h3, .progress-card h4 {
   margin: 0 0 6px;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sumi);
 }
 .drop-card p, .progress-card p {
   margin: 0 0 14px;
   font-size: 12.5px;
-  color: var(--text-1);
+  color: var(--sumi-soft);
 }
 
 .spinner {
-  width: 26px;
-  height: 26px;
-  border: 2.5px solid rgba(255,255,255,0.15);
-  border-top-color: #fff;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--hairline);
+  border-top-color: var(--sumi);
   border-radius: 50%;
   margin: 0 auto 12px;
   animation: spin 0.75s linear infinite;
@@ -674,56 +828,62 @@ html, body {
 
 .progress-bar-track {
   width: 100%;
-  height: 6px;
+  height: 5px;
   border-radius: 99px;
-  background: var(--bg-3);
+  background: var(--selected-card);
   overflow: hidden;
   margin-bottom: 14px;
 }
 .progress-bar-fill {
   height: 100%;
-  background: #fff;
+  background: var(--sumi);
   transition: width 0.15s linear;
 }
 
-/* VIDEO BAR */
+/* ==========================================================================
+   VIDEO BAR
+   ========================================================================== */
 .video-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  background: rgba(14, 14, 19, 0.94);
-  border-top: 1px solid var(--border);
+  padding: 9px 14px;
+  background: var(--washi-deep);
+  border-top: 1px solid var(--hairline);
 }
 
 .timecode {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
-  color: var(--text-1);
+  font-size: 11px;
+  color: var(--sumi-soft);
   min-width: 92px;
 }
 
 .video-scrub {
   flex: 1;
-  accent-color: #ffffff;
+  accent-color: var(--sumi);
   cursor: pointer;
 }
 
 .fps-badge {
-  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
   font-weight: 700;
-  color: #4ade80;
-  background: rgba(74, 222, 128, 0.12);
-  padding: 3px 7px;
-  border-radius: 99px;
+  color: var(--jade);
+  background: rgba(47, 125, 76, 0.12);
+  border: 1px solid rgba(47, 125, 76, 0.25);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
 }
 
-/* ACTIVE PALETTE DOCK */
+/* ==========================================================================
+   ACTIVE PALETTE & CAMPAIGN DOCKS
+   ========================================================================== */
 .palette-dock, .campaign-dock {
-  background: rgba(17, 17, 22, 0.88);
-  border: 1px solid var(--border);
+  background: var(--washi-deep);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
+  padding: 11px 14px;
   flex-shrink: 0;
 }
 
@@ -736,18 +896,31 @@ html, body {
   flex-wrap: wrap;
 }
 
+/* Koma SectionTitle motif: heavy 「 + uppercase tracked bold */
 .dock-title {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--sumi);
+}
+.dock-title::before {
+  content: "「";
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sumi);
+  margin-right: -2px;
 }
 
 .dock-subtitle {
-  font-size: 11.5px;
-  font-weight: 400;
-  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--sumi-soft);
 }
 
 .dock-actions {
@@ -760,7 +933,7 @@ html, body {
 .swatch-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 8px;
+  gap: 7px;
 }
 
 .swatch-chip {
@@ -769,22 +942,22 @@ html, body {
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  border-radius: 9px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-  transition: border-color 0.15s ease;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 .swatch-chip:hover {
-  border-color: var(--border-strong);
+  border-color: var(--hairline-strong);
 }
 
 .swatch-color-wrap {
   position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(20, 20, 22, 0.16);
   flex-shrink: 0;
 }
 
@@ -808,9 +981,9 @@ html, body {
 
 .swatch-hex {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--text-0);
+  color: var(--sumi);
   background: none;
   border: none;
   padding: 0;
@@ -822,20 +995,23 @@ html, body {
 }
 
 .swatch-role {
-  font-size: 10px;
-  color: var(--text-2);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sumi-faint);
 }
 
 .swatch-remove {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -6px;
+  right: -6px;
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-1);
-  color: var(--text-1);
+  border: 1px solid var(--hairline-strong);
+  background: var(--card);
+  color: var(--sumi);
   font-size: 11px;
   line-height: 1;
   cursor: pointer;
@@ -859,15 +1035,15 @@ html, body {
   position: relative;
   width: 78px;
   height: 54px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 2px solid transparent;
+  border: 2px solid var(--hairline);
   cursor: pointer;
   flex-shrink: 0;
-  background: var(--bg-2);
+  background: var(--card);
 }
 .batch-item.active {
-  border-color: #ffffff;
+  border-color: var(--sumi);
 }
 .batch-item img {
   width: 100%;
@@ -876,12 +1052,14 @@ html, body {
   display: block;
 }
 
-/* RIGHT INSPECTOR */
+/* ==========================================================================
+   RIGHT INSPECTOR — Washi Deep SidePanel
+   ========================================================================== */
 .inspector {
   display: flex;
   flex-direction: column;
-  background: rgba(14, 14, 18, 0.92);
-  border-left: 1px solid var(--border);
+  background: var(--washi-deep);
+  border-left: 1px solid var(--hairline);
   min-height: 0;
   overflow: hidden;
 }
@@ -889,40 +1067,52 @@ html, body {
 .inspector-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 10px 12px 0;
+  padding: 8px 12px 0;
   gap: 4px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--hairline);
   flex-shrink: 0;
+  background: var(--washi-deep);
 }
 
 .tab-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 9px 6px 11px;
+  gap: 5px;
+  padding: 8px 6px 10px;
   border: none;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--text-1);
+  color: var(--sumi-soft);
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.tab-btn:hover {
+  color: var(--sumi);
 }
 
 .tab-btn.active {
-  color: var(--text-0);
-  border-bottom-color: #ffffff;
+  color: var(--sumi);
+  border-bottom-color: var(--sumi);
 }
 
 .tab-count {
-  font-size: 10.5px;
-  padding: 1px 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--selected-card);
+  color: var(--sumi-soft);
+}
+.tab-btn.active .tab-count {
+  background: var(--sumi);
+  color: var(--washi);
 }
 
 .tab-panel {
@@ -938,26 +1128,31 @@ html, body {
   display: flex;
 }
 
-/* PRESETS TAB */
+/* ==========================================================================
+   PRESETS TAB
+   ========================================================================== */
 .input-search {
   width: 100%;
-  height: 34px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  color: var(--text-0);
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--sumi);
   font-family: inherit;
   font-size: 12.5px;
   outline: none;
 }
+.input-search::placeholder {
+  color: var(--sumi-faint);
+}
 .input-search:focus {
-  border-color: var(--border-strong);
+  border-color: var(--sumi);
 }
 
 .category-pills {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   overflow-x: auto;
   padding-bottom: 2px;
   flex-shrink: 0;
@@ -965,21 +1160,26 @@ html, body {
 .category-pills::-webkit-scrollbar { height: 4px; }
 
 .cat-pill {
-  padding: 5px 10px;
-  border-radius: 99px;
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  color: var(--text-1);
-  font-size: 11.5px;
-  font-weight: 500;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--card);
+  color: var(--sumi-soft);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.cat-pill:hover {
+  border-color: var(--hairline-strong);
+  color: var(--sumi);
 }
 .cat-pill.active {
-  background: var(--text-0);
-  color: var(--bg-0);
-  border-color: var(--text-0);
-  font-weight: 600;
+  background: var(--sumi);
+  color: var(--washi);
+  border-color: var(--sumi);
 }
 
 .preset-grid {
@@ -989,33 +1189,33 @@ html, body {
 }
 
 .preset-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   padding: 8px;
-  border-radius: 10px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--hairline);
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 .preset-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
+  border-color: var(--hairline-strong);
 }
 .preset-card.active {
-  border-color: #ffffff;
-  background: var(--bg-3);
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.2);
+  border-color: var(--sumi);
+  background: var(--selected-card);
+  box-shadow: inset 0 0 0 1px var(--sumi);
 }
 
 .preset-bar {
   display: flex;
-  height: 24px;
-  border-radius: 6px;
+  height: 22px;
+  border-radius: 3px;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid rgba(20, 20, 22, 0.1);
 }
 .preset-bar span {
   flex: 1;
@@ -1028,35 +1228,38 @@ html, body {
 }
 
 .preset-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-0);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sumi);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .preset-cat {
-  font-size: 10.5px;
-  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--sumi-soft);
 }
 
-/* REFERENCE TAB */
+/* ==========================================================================
+   REFERENCE TAB
+   ========================================================================== */
 .ref-upload-box {
   position: relative;
   border-radius: var(--radius-md);
-  border: 1.5px dashed var(--border-strong);
-  background: var(--bg-2);
+  border: 1.5px dashed var(--hairline-strong);
+  background: var(--card);
   overflow: hidden;
-  min-height: 152px;
+  min-height: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 .ref-upload-box.drag-over {
-  border-color: #ffffff;
-  background: var(--bg-3);
+  border-color: var(--sumi);
+  background: var(--selected-card);
 }
 
 .ref-empty {
@@ -1068,32 +1271,34 @@ html, body {
   gap: 6px;
 }
 .ref-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--washi-deep);
+  border: 1px solid var(--hairline);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-0);
+  color: var(--sumi);
   margin-bottom: 2px;
 }
 .ref-title {
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sumi);
 }
 .ref-desc {
   margin: 0 0 6px;
   font-size: 11.5px;
-  color: var(--text-2);
+  color: var(--sumi-soft);
   line-height: 1.4;
 }
 
 .ref-preview {
   position: relative;
   width: 100%;
-  height: 168px;
+  height: 164px;
 }
 .ref-preview img {
   width: 100%;
@@ -1113,11 +1318,16 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
-  color: var(--text-1);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sumi-soft);
+}
+.ref-settings-row strong {
+  color: var(--sumi);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .ref-settings-row input[type="range"] {
-  accent-color: #ffffff;
+  accent-color: var(--sumi);
 }
 
 .extracted-list {
@@ -1135,20 +1345,21 @@ html, body {
 .extracted-dot {
   width: 18px;
   height: 18px;
-  border-radius: 5px;
-  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 3px;
+  border: 1px solid rgba(20, 20, 22, 0.18);
   flex-shrink: 0;
 }
 .extracted-hex {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   width: 62px;
-  color: var(--text-0);
+  color: var(--sumi);
+  font-weight: 600;
 }
 .extracted-bar-track {
   flex: 1;
-  height: 6px;
+  height: 5px;
   border-radius: 99px;
-  background: var(--bg-3);
+  background: var(--selected-card);
   overflow: hidden;
 }
 .extracted-bar-fill {
@@ -1156,18 +1367,36 @@ html, body {
   border-radius: 99px;
 }
 .extracted-pct {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   width: 34px;
   text-align: right;
-  color: var(--text-2);
+  color: var(--sumi-soft);
 }
 
+/* Koma SectionTitle: heavy 「 + uppercase tracked bold + trailing hairline */
 .section-label {
-  font-size: 11px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-2);
+  letter-spacing: 0.12em;
+  color: var(--sumi);
   margin-top: 6px;
+}
+.section-label::before {
+  content: "「";
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sumi);
+  margin-right: -2px;
+}
+.section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
 }
 
 .sample-ref-grid {
@@ -1178,57 +1407,80 @@ html, body {
 
 .sample-ref-card {
   position: relative;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline);
   cursor: pointer;
-  background: var(--bg-2);
+  background: var(--card);
   padding: 0;
   text-align: left;
+  transition: border-color 0.14s ease;
 }
 .sample-ref-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--sumi);
 }
 .sample-ref-card img {
   width: 100%;
-  height: 68px;
+  height: 66px;
   object-fit: cover;
   display: block;
 }
 .sample-ref-card span {
   display: block;
   padding: 6px 8px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-0);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sumi);
 }
 
-/* SAVED TAB */
+/* ==========================================================================
+   SAVED TAB & HARMONY LAB
+   ========================================================================== */
 .harmony-card {
   padding: 10px;
-  border-radius: 10px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 .harmony-header {
-  font-size: 12px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--sumi);
 }
+.harmony-header::before {
+  content: "「";
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sumi);
+  margin-right: -2px;
+}
+.harmony-header::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
 .harmony-controls {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .color-dot-input {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  width: 31px;
+  height: 31px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
   padding: 2px;
-  background: var(--bg-3);
+  background: var(--washi);
   cursor: pointer;
 }
 
@@ -1236,7 +1488,12 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-top: 4px;
+}
+.saved-header-row .section-label {
+  flex: 1;
+  margin-top: 0;
 }
 .saved-io {
   display: flex;
@@ -1253,14 +1510,15 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  padding: 9px 10px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--hairline);
   cursor: pointer;
+  transition: border-color 0.14s ease;
 }
 .saved-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--sumi);
 }
 .saved-card-top {
   display: flex;
@@ -1269,8 +1527,9 @@ html, body {
   gap: 8px;
 }
 .saved-card-name {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sumi);
 }
 .saved-card-actions {
   display: flex;
@@ -1279,18 +1538,21 @@ html, body {
 
 .empty-state {
   text-align: center;
-  padding: 26px 12px;
+  padding: 24px 12px;
   font-size: 12px;
-  color: var(--text-2);
-  border: 1px dashed var(--border);
-  border-radius: 10px;
+  color: var(--sumi-soft);
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--washi);
 }
 
-/* REFINE CONTROLS PANEL */
+/* ==========================================================================
+   REFINE CONTROLS PANEL
+   ========================================================================== */
 .refine-panel {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--hairline);
   padding: 12px 14px 14px;
-  background: rgba(12, 12, 16, 0.96);
+  background: var(--washi);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1301,37 +1563,62 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 .refine-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-0);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--sumi);
+}
+.refine-title::before {
+  content: "「";
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sumi);
+  margin-right: -2px;
+}
+.refine-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
 }
 
 .mode-selector {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--hairline);
 }
 
 .mode-pill {
-  height: 27px;
+  height: 26px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
-  color: var(--text-1);
+  color: var(--sumi-soft);
+  font-family: inherit;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.14s ease;
+}
+.mode-pill:hover:not(:disabled):not(.active) {
+  color: var(--sumi);
+  background: var(--washi);
 }
 .mode-pill.active {
-  background: var(--text-0);
-  color: var(--bg-0);
+  background: var(--sumi);
+  color: var(--washi);
 }
 .mode-pill:disabled {
   opacity: 0.35;
@@ -1354,21 +1641,25 @@ html, body {
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  color: var(--text-1);
+  font-weight: 500;
+  color: var(--sumi-soft);
 }
 .slider-val {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--text-0);
+  font-weight: 600;
+  color: var(--sumi);
 }
 
 .slider-row input[type="range"] {
   width: 100%;
   height: 4px;
-  accent-color: #ffffff;
+  accent-color: var(--sumi);
   cursor: pointer;
 }
 
-/* TOASTS */
+/* ==========================================================================
+   TOASTS — Sumi Hanko Pill
+   ========================================================================== */
 .toast-container {
   position: fixed;
   bottom: 20px;
@@ -1382,22 +1673,25 @@ html, body {
 }
 
 .toast {
-  padding: 9px 16px;
-  border-radius: 99px;
-  background: rgba(24, 24, 30, 0.96);
-  border: 1px solid var(--border-strong);
-  color: var(--text-0);
-  font-size: 12.5px;
-  font-weight: 500;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-  animation: toastIn 0.2s ease;
+  padding: 8px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--sumi);
+  border: 1px solid var(--sumi);
+  color: var(--washi);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 24px rgba(20, 20, 22, 0.25);
+  animation: toastIn 0.18s ease;
 }
 @keyframes toastIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* SCROLLBARS */
+/* ==========================================================================
+   SCROLLBARS
+   ========================================================================== */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -1406,11 +1700,16 @@ html, body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(20, 20, 22, 0.2);
   border-radius: 99px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 20, 22, 0.35);
+}
 
-/* RESPONSIVE (Tablets & Mobile / Android browsers) */
+/* ==========================================================================
+   RESPONSIVE (Tablets & Mobile / Android browsers)
+   ========================================================================== */
 @media (max-width: 980px) {
   .studio-shell {
     height: auto;
@@ -1425,6 +1724,7 @@ html, body {
     order: 3;
     width: 100%;
     justify-content: center;
+    flex-wrap: wrap;
   }
   .workspace {
     grid-template-columns: 1fr;
@@ -1436,7 +1736,7 @@ html, body {
   }
   .inspector {
     border-left: none;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--hairline);
   }
   .tab-panel {
     max-height: 360px;

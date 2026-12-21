@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Somé (染め) — AI Color Grading &amp; Palette Transfer Studio</title>
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="ambient-aura" id="ambientAura"></div>
@@ -19,7 +19,7 @@
           </div>
           <div class="brand-text">
             <span class="brand-name">Somé</span>
-            <span class="brand-badge">染め</span>
+            <span class="brand-badge">「染め」</span>
           </div>
         </div>
 
@@ -51,6 +51,10 @@
           <button class="seg-btn" id="viewCompareBtn" data-view="compare">Split Compare</button>
           <button class="seg-btn" id="peekOriginalBtn" title="Hold to view original (Spacebar)">Hold Original</button>
         </div>
+        <button class="btn btn-ghost btn-sm btn-loupe" id="loupeMatBtn" title="Toggle Washi Paper / Dark Ink Loupe (B)">
+          <span id="loupeMatLabel">Paper</span>
+          <span class="kbd-hint">B</span>
+        </button>
       </div>
 
       <div class="topbar-right">
@@ -418,6 +422,6 @@
   <!-- Hidden video element -->
   <video id="hiddenVideo" playsinline loop muted crossorigin="anonymous" style="display:none"></video>
 
-  <script type="module" src="./js/app.js?v=4"></script>
+  <script type="module" src="./js/app.js?v=5"></script>
 </body>
 </html>
