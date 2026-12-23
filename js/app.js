@@ -52,6 +52,9 @@ const viewCompareBtn = $('viewCompareBtn');
 const peekOriginalBtn = $('peekOriginalBtn');
 const loupeMatBtn = $('loupeMatBtn');
 const loupeMatLabel = $('loupeMatLabel');
+const themeToggleBtn = $('themeToggleBtn');
+const themeToggleIcon = $('themeToggleIcon');
+const themeToggleLabel = $('themeToggleLabel');
 const aiSettingsBtn = $('aiSettingsBtn');
 const aiStatusDot = $('aiStatusDot');
 const randomizeBtn = $('randomizeBtn');
@@ -202,8 +205,9 @@ const state = {
   activeAiResultId: null, // null = Live WebGL2 mode
   aiAbortController: null,
 
-  showCompare: false,
+  showCompare: true,
   splitPos: 0.5,
+  photoSplitMap: {},
   peekOriginal: false,
 
   activeCategory: 'All',
@@ -297,6 +301,16 @@ function updateAmbientAura() {
   const c2 = sorted[sorted.length - 2] || sorted[sorted.length - 1] || '#D18243';
   ambientAura.style.setProperty('--aura-1', `${c1}44`);
   ambientAura.style.setProperty('--aura-2', `${c2}33`);
+}
+
+function currentPhotoKey() {
+  return state.activeBatchId || state.mediaName || 'default';
+}
+
+function restoreSplitForCurrentPhoto() {
+  const key = currentPhotoKey();
+  state.splitPos = typeof state.photoSplitMap[key] === 'number' ? state.photoSplitMap[key] : 0.5;
+  if (compareLine) compareLine.style.left = `${state.splitPos * 100}%`;
 }
 
 function syncCompareOverlayBounds() {
@@ -766,6 +780,7 @@ function loadSampleMedia(sampleId) {
 
   const meta = SAMPLE_MEDIA.find((s) => s.id === sampleId) || SAMPLE_MEDIA[0];
   state.mediaName = meta.name;
+  restoreSplitForCurrentPhoto();
   state.naturalWidth = meta.width;
   state.naturalHeight = meta.height;
 
@@ -814,6 +829,7 @@ function loadImageElement(img, name) {
   state.mediaType = 'image';
   state.isPlaying = false;
   state.mediaName = name || 'Uploaded Image';
+  restoreSplitForCurrentPhoto();
   state.sourceElement = img;
   state.naturalWidth = img.naturalWidth || img.width;
   state.naturalHeight = img.naturalHeight || img.height;
@@ -1706,6 +1722,37 @@ function setupEvents() {
     });
   }
 
+  // App-wide Light / Dark Mode toggle (shortcut: T)
+  const applyTheme = (isDark) => {
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    if (themeToggleBtn) {
+      themeToggleBtn.classList.toggle('active', isDark);
+      themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+    }
+    if (themeToggleIcon) themeToggleIcon.textContent = isDark ? '☀' : '☾';
+    if (themeToggleLabel) themeToggleLabel.textContent = isDark ? 'Light' : 'Dark';
+    try {
+      localStorage.setItem('some_theme', isDark ? 'dark' : 'light');
+    } catch { /* ignore */ }
+  };
+
+  let isDarkTheme = false;
+  try {
+    const savedTheme = localStorage.getItem('some_theme');
+    isDarkTheme = savedTheme
+      ? savedTheme === 'dark'
+      : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch { /* ignore */ }
+  applyTheme(isDarkTheme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      isDarkTheme = !isDarkTheme;
+      applyTheme(isDarkTheme);
+      showToast(isDarkTheme ? 'Sumi Dark Mode (T)' : 'Washi Light Mode (T)');
+    });
+  }
+
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
     if (e.code === 'Space') {
@@ -1717,6 +1764,12 @@ function setupEvents() {
       darkLoupe = !darkLoupe;
       applyLoupeMat(darkLoupe);
       showToast(darkLoupe ? 'Dark Ink Loupe (B)' : 'Washi Paper Loupe (B)');
+    } else if (e.key === 't' || e.key === 'T') {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault();
+      isDarkTheme = !isDarkTheme;
+      applyTheme(isDarkTheme);
+      showToast(isDarkTheme ? 'Sumi Dark Mode (T)' : 'Washi Light Mode (T)');
     }
   });
   window.addEventListener('keyup', (e) => {
@@ -1728,21 +1781,28 @@ function setupEvents() {
     const rect = glCanvas.getBoundingClientRect();
     if (rect.width <= 0) return;
     state.splitPos = Math.max(0.02, Math.min(0.98, (clientX - rect.left) / rect.width));
+    state.photoSplitMap[currentPhotoKey()] = state.splitPos;
     compareLine.style.left = `${state.splitPos * 100}%`;
     renderOnce();
   };
-  compareLine.addEventListener('pointerdown', (e) => {
+  compareOverlay.addEventListener('pointerdown', (e) => {
+    if (!state.showCompare) return;
     draggingSplit = true;
-    compareLine.setPointerCapture(e.pointerId);
+    compareOverlay.setPointerCapture(e.pointerId);
     updateSplitFromClientX(e.clientX);
   });
-  compareLine.addEventListener('pointermove', (e) => {
+  compareOverlay.addEventListener('pointermove', (e) => {
     if (draggingSplit) updateSplitFromClientX(e.clientX);
   });
-  compareLine.addEventListener('pointerup', () => {
+  const endSplitDrag = () => {
     draggingSplit = false;
-  });
+  };
+  compareOverlay.addEventListener('pointerup', endSplitDrag);
+  compareOverlay.addEventListener('pointercancel', endSplitDrag);
   window.addEventListener('resize', syncCompareOverlayBounds);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => syncCompareOverlayBounds()).observe(glCanvas);
+  }
 
   // AI Neural Recolor & Settings Modal
   neuralGenerateBtn.addEventListener('click', runNeuralRecolor);

@@ -42,6 +42,70 @@
   --aura-2: transparent;
 }
 
+/* ==========================================================================
+   DARK THEME — Koma Sumi Ink Mode (`html[data-theme="dark"]`)
+   ========================================================================== */
+html[data-theme="dark"] {
+  --washi: #141416;
+  --washi-deep: #1B1A1D;
+  --card: #212024;
+  --selected-card: #2C2B31;
+  --hairline: #323138;
+  --hairline-strong: rgba(244, 241, 234, 0.28);
+  --sumi: #F4F1EA;
+  --sumi-soft: #ACA69C;
+  --sumi-faint: #7A756D;
+  --ink-mat: #0A0A0B;
+  --vermilion: #E26759;
+  --jade: #4EAD72;
+
+  --bg-0: var(--washi);
+  --bg-1: var(--washi-deep);
+  --bg-2: var(--card);
+  --bg-3: var(--selected-card);
+  --border: var(--hairline);
+  --border-strong: var(--hairline-strong);
+  --text-0: var(--sumi);
+  --text-1: var(--sumi-soft);
+  --text-2: var(--sumi-faint);
+  --accent: var(--sumi);
+  --accent-inv: var(--washi);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .btn-neural:hover {
+  background: #DCD8CE;
+}
+
+html[data-theme="dark"] .kbd-hint {
+  background: rgba(244, 241, 234, 0.12);
+  color: var(--sumi-soft);
+}
+
+html[data-theme="dark"] .meta-pill {
+  background: rgba(27, 26, 29, 0.88);
+  border-color: var(--hairline);
+  color: var(--sumi-soft);
+}
+
+html[data-theme="dark"] .meta-look {
+  color: var(--sumi);
+}
+
+html[data-theme="dark"] .drop-overlay,
+html[data-theme="dark"] .progress-overlay {
+  background: rgba(14, 14, 16, 0.86);
+}
+
+html[data-theme="dark"] #glCanvas {
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.55);
+}
+
+.btn-theme.active {
+  background: var(--selected-card);
+  border-color: var(--hairline-strong);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -721,8 +785,11 @@ html, body {
 .compare-overlay {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
   z-index: 4;
+  user-select: none;
 }
 
 .compare-label {
@@ -731,22 +798,23 @@ html, body {
   padding: 3px 9px;
   border-radius: var(--radius-sm);
   background: rgba(20, 20, 22, 0.84);
-  border: 1px solid rgba(244, 241, 234, 0.2);
+  border: 1px solid rgba(244, 241, 234, 0.22);
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  pointer-events: none;
 }
-.compare-before { left: 14px; color: rgba(244, 241, 234, 0.78); }
-.compare-after { right: 14px; color: var(--washi); }
+.compare-before { left: 14px; color: rgba(244, 241, 234, 0.82); }
+.compare-after { right: 14px; color: #F4F1EA; }
 
 .compare-line {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--washi);
-  box-shadow: 0 0 0 1px rgba(20, 20, 22, 0.55);
+  background: #F4F1EA;
+  box-shadow: 0 0 0 1px rgba(20, 20, 22, 0.65);
   pointer-events: auto;
   cursor: ew-resize;
   transform: translateX(-1px);
@@ -757,16 +825,20 @@ html, body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--sumi);
-  color: var(--washi);
-  border: 1px solid var(--washi);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #141416;
+  color: #F4F1EA;
+  border: 1.5px solid #F4F1EA;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(20, 20, 22, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease;
+}
+.compare-overlay:active .compare-handle {
+  transform: translate(-50%, -50%) scale(1.08);
 }
 
 /* ==========================================================================

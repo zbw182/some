@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Somé (染め) — AI Color Grading &amp; Palette Transfer Studio</title>
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="ambient-aura" id="ambientAura"></div>
@@ -47,13 +47,18 @@
 
       <div class="topbar-center">
         <div class="segmented" role="group" aria-label="View comparison">
-          <button class="seg-btn active" id="viewGradedBtn" data-view="graded">Graded</button>
-          <button class="seg-btn" id="viewCompareBtn" data-view="compare">Split Compare</button>
+          <button class="seg-btn" id="viewGradedBtn" data-view="graded">Graded</button>
+          <button class="seg-btn active" id="viewCompareBtn" data-view="compare">Before / After</button>
           <button class="seg-btn" id="peekOriginalBtn" title="Hold to view original (Spacebar)">Hold Original</button>
         </div>
         <button class="btn btn-ghost btn-sm btn-loupe" id="loupeMatBtn" title="Toggle Washi Paper / Dark Ink Loupe (B)">
           <span id="loupeMatLabel">Paper</span>
           <span class="kbd-hint">B</span>
+        </button>
+        <button class="btn btn-ghost btn-sm btn-theme" id="themeToggleBtn" title="Toggle Light / Dark Mode (T)" aria-label="Toggle Light / Dark Mode">
+          <span id="themeToggleIcon" aria-hidden="true">☾</span>
+          <span id="themeToggleLabel">Dark</span>
+          <span class="kbd-hint">T</span>
         </button>
       </div>
 
@@ -99,11 +104,11 @@
             <canvas id="glCanvas"></canvas>
 
             <!-- Interactive Before/After Split Overlay -->
-            <div class="compare-overlay hidden" id="compareOverlay">
-              <div class="compare-label compare-before">Original</div>
-              <div class="compare-label compare-after" id="compareAfterLabel">Graded</div>
+            <div class="compare-overlay" id="compareOverlay">
+              <div class="compare-label compare-before">Before</div>
+              <div class="compare-label compare-after" id="compareAfterLabel">After</div>
               <div class="compare-line" id="compareLine" style="left: 50%">
-                <div class="compare-handle" id="compareHandle" aria-label="Drag to compare original and graded">
+                <div class="compare-handle" id="compareHandle" aria-label="Drag to compare before and after">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="9 18 3 12 9 6"/>
                     <polyline points="15 6 21 12 15 18"/>
@@ -422,6 +427,6 @@
   <!-- Hidden video element -->
   <video id="hiddenVideo" playsinline loop muted crossorigin="anonymous" style="display:none"></video>
 
-  <script type="module" src="./js/app.js?v=6"></script>
+  <script type="module" src="./js/app.js?v=7"></script>
 </body>
 </html>
